@@ -1,5 +1,6 @@
 from models.Tiempo import Tiempo
 from models.TiempoDAO import TiempoDAO #hacer controllers
+from views.utils import leer_numero, leer_entero_actual,leer_texto_actual
 
 
 class TiempoView:
@@ -25,8 +26,8 @@ class TiempoView:
         fecha = input("Fecha (YYYY-MM-DD): ")
         hora_entrada = input("Hora de entrada (HH:MM): ")
         hora_salida = input("Hora de salida (HH:MM): ")
-        id_empleado = input("ID empleado: ")
-        id_proyecto = input("ID proyecto: ")
+        id_empleado = leer_numero("ID empleado: ")
+        id_proyecto = leer_numero("ID proyecto: ")
 
         tiempo = Tiempo(
             id_tiempo=None,
@@ -44,7 +45,7 @@ class TiempoView:
 
     @staticmethod
     def buscar_tiempo():
-        id_tiempo = int(input("Ingrese ID del tiempo: "))
+        id_tiempo = leer_numero("Ingrese ID del tiempo: ")
         tiempo = TiempoDAO.obtener_tiempo_id(id_tiempo)
 
         if tiempo:
@@ -59,7 +60,7 @@ class TiempoView:
 
     @staticmethod
     def actualizar_tiempo():
-        id_tiempo = int(input("Ingrese ID del tiempo a actualizar: "))
+        id_tiempo = leer_numero("Ingrese ID del tiempo a actualizar: ")
         tiempo = TiempoDAO.obtener_tiempo_id(id_tiempo)
 
         if not tiempo:
@@ -67,11 +68,11 @@ class TiempoView:
             return
 
         print("Deje vacío cualquier campo que no quiera cambiar.")
-        nueva_fecha = input(f"Nueva fecha ({tiempo.fecha}): ") or tiempo.fecha
-        nueva_entrada = input(f"Nueva hora entrada ({tiempo.hora_entrada}): ") or tiempo.hora_entrada
-        nueva_salida = input(f"Nueva hora salida ({tiempo.hora_salida}): ") or tiempo.hora_salida
-        nuevo_id_empleado = input(f"Nuevo ID empleado ({tiempo.id_empleado}): ") or tiempo.id_empleado
-        nuevo_id_proyecto = input(f"Nuevo ID proyecto ({tiempo.id_proyecto}): ") or tiempo.id_proyecto
+        nueva_fecha = leer_texto_actual("Nueva fecha", tiempo.fecha)
+        nueva_entrada = leer_texto_actual("Nueva hora entrada", tiempo.hora_entrada)
+        nueva_salida = leer_texto_actual("Nueva hora salida", tiempo.hora_salida)
+        nuevo_id_empleado = leer_entero_actual("Nuevo ID empleado", tiempo.id_empleado)
+        nuevo_id_proyecto = leer_entero_actual("Nuevo ID proyecto", tiempo.id_proyecto)
 
         tiempo.fecha = nueva_fecha
         tiempo.hora_entrada = nueva_entrada
@@ -86,7 +87,7 @@ class TiempoView:
 
     @staticmethod
     def eliminar_tiempo():
-        id_tiempo = int(input("Ingrese ID del tiempo a eliminar: "))
+        id_tiempo = leer_numero("Ingrese ID del tiempo a eliminar: ")
         if TiempoDAO.eliminar_tiempo(id_tiempo):
             print("Tiempo eliminado correctamente.")
         else:

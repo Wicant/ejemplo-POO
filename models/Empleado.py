@@ -7,10 +7,10 @@ class empleado(persona):
     def __init__(self,id_departamento:int | None ,sueldo:int,inicio_contrato:date,rut:str,
                  nombre:str,direccion:str,telefono:str,correo:str, estado:str):
         super().__init__(rut,nombre,direccion,telefono,correo)
-        self._id_departamento = id_departamento
-        self._sueldo = sueldo
-        self._inicio_contrato = inicio_contrato 
-        self._estado = estado  # Estado inicial del empleado
+        self.id_departamento = id_departamento
+        self.sueldo = sueldo
+        self.inicio_contrato = inicio_contrato 
+        self.estado = estado  # Estado inicial del empleado
         
     @property
     def id_departamento(self)-> int | None:

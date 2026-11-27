@@ -1,6 +1,6 @@
 from models.departamento import Departamento
 from models.departamentoDAO import DepartamentoDAO
-from views.utils import leer_numero #hacer controllers
+from views.utils import leer_numero, leer_entero_actual, leer_texto_actual#hacer controllers
 
 
 class DepartamentoView:
@@ -18,14 +18,10 @@ class DepartamentoView:
     @staticmethod
     def agregar_departamento():
         print("\n--- AGREGAR DEPARTAMENTO ---")
-        try:
-            id_departamento = leer_numero("ID departamento: ")
-            nombre = input("Nombre: ")
-            gerente = input("RUT gerente: ")
-            presupuesto = leer_numero("Presupuesto: ")
-        except ValueError as e:
-            print(f"Error: {e}")
-            return
+        id_departamento = leer_numero("ID departamento: ")
+        nombre = input("Nombre: ")
+        gerente = input("RUT gerente: ")
+        presupuesto = leer_numero("Presupuesto: ")
 
         departamento = Departamento(id_departamento, nombre, gerente, presupuesto)
 
@@ -36,7 +32,7 @@ class DepartamentoView:
 
     @staticmethod
     def buscar_departamento():
-        id_departamento = int(input("Ingrese ID del departamento: "))
+        id_departamento = leer_numero("Ingrese ID del departamento: ")
         departamento = DepartamentoDAO.obtener_departamento_por_id(id_departamento)
 
         if departamento:
@@ -49,7 +45,7 @@ class DepartamentoView:
 
     @staticmethod
     def actualizar_departamento():
-        id_departamento = int(input("Ingrese ID del departamento a actualizar: "))
+        id_departamento = leer_numero("Ingrese ID del departamento a actualizar: ")
         departamento = DepartamentoDAO.obtener_departamento_por_id(id_departamento)
 
         if not departamento:
@@ -57,12 +53,9 @@ class DepartamentoView:
             return
 
         print("Deje vacío cualquier campo que no quiera cambiar.")
-        nuevo_nombre = input(f"Nuevo nombre ({departamento.nombre}): ") or departamento.nombre
-        nuevo_gerente = input(f"Nuevo gerente ({departamento.gerente}): ") or departamento.gerente
-        nuevo_presupuesto = input(f"Nuevo presupuesto ({departamento.presupuesto}): ")
-
-        if nuevo_presupuesto.strip() != "":
-            departamento.presupuesto = int(nuevo_presupuesto)
+        nuevo_nombre = leer_texto_actual("Nuevo nombre", departamento.nombre)
+        nuevo_gerente = leer_texto_actual("Nuevo gerente", departamento.gerente)
+        departamento.presupuesto = leer_entero_actual("Nuevo presupuesto", departamento.presupuesto)
         departamento.nombre = nuevo_nombre
         departamento.gerente = nuevo_gerente
 
@@ -73,7 +66,7 @@ class DepartamentoView:
 
     @staticmethod
     def eliminar_departamento():
-        id_departamento = int(input("Ingrese ID del departamento a eliminar: "))
+        id_departamento = leer_numero("Ingrese ID del departamento a eliminar: ")
         if DepartamentoDAO.eliminar_departamento(id_departamento):
             print("Departamento eliminado correctamente.")
         else:

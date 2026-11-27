@@ -1,6 +1,6 @@
 import sqlite3
 from datetime import date
-
+from views.utils import leer_texto_actual, leer_fecha_actual
 from models.Empleado import ESTADO, empleado
 from models.EmpleadoDAO import EmpleadoDAO
 
@@ -45,15 +45,15 @@ class VistaEmpleado:
         print(persona.mostrar_detalle())
         print("\nDeje el campo vacío y presione Enter para conservar el valor actual.")
 
-        persona.nombre = VistaEmpleado._leer_texto("Nombre", persona.nombre)
-        persona.direccion = VistaEmpleado._leer_texto("Dirección", persona.direccion)
-        persona.telefono = VistaEmpleado._leer_texto("Teléfono", persona.telefono)
-        persona.correo = VistaEmpleado._leer_texto("Correo", persona.correo)
+        persona.nombre = leer_texto_actual("Nombre", persona.nombre)
+        persona.direccion = leer_texto_actual("Dirección", persona.direccion)
+        persona.telefono = leer_texto_actual("Teléfono", persona.telefono)
+        persona.correo = leer_texto_actual("Correo", persona.correo)
         persona.id_departamento = VistaEmpleado._leer_entero(
             "ID de departamento", persona.id_departamento
         )
         persona.sueldo = VistaEmpleado._leer_entero("Sueldo", persona.sueldo)
-        persona.inicio_contrato = VistaEmpleado._leer_fecha(persona.inicio_contrato)
+        persona.inicio_contrato = leer_fecha_actual("Inicio de contrato", persona.inicio_contrato)
         persona.estado = VistaEmpleado._leer_estado(persona.estado)
 
         confirmar = input("\n¿Guardar los cambios? (s/n): ").strip().lower()
@@ -114,10 +114,6 @@ class VistaEmpleado:
             print(f"\nError al crear el empleado: {error}")
         except sqlite3.Error as error:
             print(f"\nError al guardar el empleado en BD: {error}")
-    @staticmethod
-    def _leer_texto(etiqueta: str, actual: str) -> str:
-        valor = input(f"{etiqueta} [{actual}]: ").strip()
-        return valor or actual
 
     @staticmethod
     def _leer_entero(etiqueta: str, actual: int| None) -> int | None:
@@ -132,18 +128,6 @@ class VistaEmpleado:
                 return numero
             except ValueError:
                 print("Ingrese un número entero igual o mayor que cero.")
-
-    @staticmethod
-    def _leer_fecha(actual: date) -> date:
-        while True:
-            valor = input(f"Inicio de contrato [{actual.isoformat()}] (AAAA-MM-DD): ").strip()
-            if not valor:
-                return actual
-            try:
-                return date.fromisoformat(valor)
-            except ValueError:
-                print("Fecha inválida. Use el formato AAAA-MM-DD.")
-
     @staticmethod
     def _leer_estado(actual: str) -> str:
         opciones = ", ".join(ESTADO)

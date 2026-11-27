@@ -1,5 +1,6 @@
 from models.Proyecto import Proyecto
 from models.ProyectoDAO import ProyectoDAO
+from views.utils import leer_numero
 
 
 class ProyectoView:
@@ -23,7 +24,7 @@ class ProyectoView:
     @staticmethod
     def agregar_proyecto():
         print("\n--- AGREGAR PROYECTO ---")
-        id_proyecto = int(input("ID del proyecto: "))
+        id_proyecto = leer_numero("ID del proyecto: ")
         nombre = input("Nombre del proyecto: ")
         descripcion = input("Descripción del proyecto: ")
         fecha_inicio = input("Fecha de inicio (YYYY-MM-DD): ")
@@ -60,7 +61,7 @@ class ProyectoView:
 
     @staticmethod
     def actualizar_proyecto():
-        id_proyecto = int(input("Ingrese ID del proyecto a actualizar: "))
+        id_proyecto = leer_numero("Ingrese ID del proyecto a actualizar: ")
         proyecto = ProyectoDAO.obtener_proyecto_id(id_proyecto)
 
         if not proyecto:

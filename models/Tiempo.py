@@ -46,29 +46,31 @@ class Tiempo:
     """Tiempo trabajado: Representamos el tiempo trabajado en horas"""
 
     @property
-    def tiempo_trabajado(self):
-        return self._tiempo_trabajado
+    def hora_entrada(self):
+        return self._hora_entrada
 
-    @tiempo_trabajado.setter
-    def tiempo_trabajado(self, tiempo_trabajado:float) -> None:
-        if isinstance(tiempo_trabajado, bool) or not isinstance(
-            tiempo_trabajado, (int, float)
+    @hora_entrada.setter
+    def hora_entrada(self, hora_entrada:float) -> None:
+        if isinstance(hora_entrada, bool) or not isinstance(
+            hora_entrada, (int, float)
         ):
             raise ValueError("El tiempo trabajado debe ser un número")
-        if tiempo_trabajado < 0:
-            raise ValueError("El tiempo trabajado no puede ser negativo")
-        self._tiempo_trabajado = tiempo_trabajado
-        return self._tiempo_trabajado
+        if hora_entrada < 0:
+            raise ValueError("La hora de entrada no puede ser negativo")
+        self._hora_entrada = hora_entrada
 
     """Descripcion: Representamos la descripcion del trabajo"""
 
     @property
-    def descripcion(self):
-        return self._descripcion
+    def hora_salida(self):
+        return self._hora_salida
 
-    @descripcion.setter
-    def descripcion(self, descripcion):
-        if not isinstance(descripcion, str) or not descripcion.strip():
-            raise ValueError("La descripción no puede estar vacía")
-        self._descripcion = descripcion.strip()
-        return self._descripcion
+    @hora_salida.setter
+    def hora_salida(self, hora_salida:float) -> None:
+        if isinstance(hora_salida, bool) or not isinstance(
+            hora_salida, (int, float)
+        ):
+            raise ValueError("El tiempo trabajado debe ser un número")
+        if hora_salida < 0:
+            raise ValueError("La hora de salida no puede ser negativo")
+        self._hora_salida = hora_salida

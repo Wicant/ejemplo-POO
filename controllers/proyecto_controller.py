@@ -1,5 +1,6 @@
 from views.vista_proyecto import ProyectoView
 from views.vista_clima import ClimaView
+from controllers.clima_controller import ClimaController
 
 class ProyectoController:
     @staticmethod
@@ -13,6 +14,7 @@ class ProyectoController:
             print("3. Buscar proyecto")
             print("4. Actualizar proyecto")
             print("5. Eliminar proyecto")
+            print("6. Consultar clima")
             print("0. Volver")
             print("=" * 35)
 
@@ -31,6 +33,8 @@ class ProyectoController:
             elif opcion == "5":
                 ProyectoView.listar_proyectos()
                 ProyectoView.eliminar_proyecto()
+            elif opcion == "6":
+                ClimaController.menu()
             elif opcion == "0":
                 return
             else:

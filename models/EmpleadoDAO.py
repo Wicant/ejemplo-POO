@@ -156,6 +156,35 @@ class EmpleadoDAO:
             return cursor.rowcount > 0
         finally:
             conn.close()
+    
+    
+    @staticmethod
+    def obtener_empleados_por_proyecto(id_proyecto: int) -> list[empleado]:
+        conn = Database().get_connection()
+        try:
+            cursor: Cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT DISTINCT e.rut, e.nombre, e.direccion, e.telefono,
+                       e.correo, e.id_departamento, e.sueldo,
+                       e.inicio_contrato, e.estado
+                FROM empleado e
+                INNER JOIN tiempo t ON e.rut = t.id_empleado
+                WHERE t.id_proyecto = ?
+                ORDER BY e.nombre
+                """,
+                (id_proyecto,)
+            )
+            return [
+                EmpleadoDAO.crear_empleado(fila)
+                for fila in cursor.fetchall()
+            ]
+        except Exception as e:
+            print(f"Error al obtener empleados por proyecto: {e}")
+            return []
+        finally:
+            conn.close()
+
 
     @staticmethod # revisar
     def eliminar_empleado(rut: str) -> bool:

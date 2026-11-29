@@ -69,7 +69,7 @@ class CotizacionMonedaDAO:
         conn = Database().get_connection()
         try:
             cursor : Cursor = conn.cursor()
-            cursor.execute("""DELETE FROM conversion_sueldo WHERE id_cotizacion = ?"""
+            cursor.execute("""DELETE FROM conversion_moneda WHERE id_cotizacion = ?"""
                             ,(id_cotizacion,))
             conn.commit()
             return cursor.rowcount > 0

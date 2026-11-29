@@ -26,7 +26,7 @@ class TiempoView:
         fecha = input("Fecha (YYYY-MM-DD): ")
         hora_entrada = input("Hora de entrada (HH:MM): ")
         hora_salida = input("Hora de salida (HH:MM): ")
-        id_empleado = leer_numero("ID empleado: ")
+        id_empleado = input("Ingrese el rut del empleado: ")
         id_proyecto = leer_numero("ID proyecto: ")
 
         tiempo = Tiempo(

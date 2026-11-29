@@ -78,6 +78,25 @@ class ProyectoDAO:
             return False
         finally:
             conn.close()
+            
+    @staticmethod
+    def obtener_proyectos_basicos():
+        conn = Database().get_connection()
+        try:
+            cursor: Cursor = conn.cursor()
+            cursor.execute("""
+                SELECT id_proyecto, nombre
+                FROM proyecto
+                ORDER BY nombre
+            """)
+            return cursor.fetchall()
+
+        except Exception as e:
+            print(f"Error al obtener proyectos: {e}")
+            return []
+
+        finally:
+            conn.close()
 
     @staticmethod
     def actualizar_proyecto(proyecto_obj:Proyecto):

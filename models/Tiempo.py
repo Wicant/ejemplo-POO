@@ -1,4 +1,4 @@
-from models.Empleado import empleado
+from datetime import datetime
 
 class Tiempo:
 
@@ -50,13 +50,13 @@ class Tiempo:
         return self._hora_entrada
 
     @hora_entrada.setter
-    def hora_entrada(self, hora_entrada:float) -> None:
-        if isinstance(hora_entrada, bool) or not isinstance(
-            hora_entrada, (int, float)
-        ):
-            raise ValueError("El tiempo trabajado debe ser un número")
-        if hora_entrada < 0:
-            raise ValueError("La hora de entrada no puede ser negativo")
+    def hora_entrada(self, hora_entrada:str) -> None:
+        if not isinstance(hora_entrada, str):
+            raise ValueError("El tiempo debe respetar el formato HH:MM")
+        try:
+            datetime.strptime(hora_entrada, "%H:%M")
+        except (ValueError, TypeError):
+            raise ValueError("La hora de entrada debe tener formato HH:MM")
         self._hora_entrada = hora_entrada
 
     """Descripcion: Representamos la descripcion del trabajo"""
@@ -66,11 +66,11 @@ class Tiempo:
         return self._hora_salida
 
     @hora_salida.setter
-    def hora_salida(self, hora_salida:float) -> None:
-        if isinstance(hora_salida, bool) or not isinstance(
-            hora_salida, (int, float)
-        ):
-            raise ValueError("El tiempo trabajado debe ser un número")
-        if hora_salida < 0:
-            raise ValueError("La hora de salida no puede ser negativo")
+    def hora_salida(self, hora_salida:str) -> None:
+        if not isinstance(hora_salida, str):
+            raise ValueError("El tiempo debe respetar el formato HH:MM")
+        try:
+            datetime.strptime(hora_salida, "%H:%M")
+        except (ValueError, TypeError):
+            raise ValueError("La hora de salida debe tener formato HH:MM")
         self._hora_salida = hora_salida

@@ -66,8 +66,6 @@ class Proyecto:
             fecha_inicio = date.fromisoformat(fecha_inicio)
         elif not isinstance(fecha_inicio, date):
             raise ValueError("La fecha de inicio no es válida.")
-        if fecha_inicio < date.today():
-            raise ValueError("La fecha de inicio no puede ser anterior a la fecha actual.")
         self._fecha_inicio = fecha_inicio
     
     @property

@@ -37,6 +37,8 @@ class MonedaView:
         print("\n====== GESTIÓN DE MONEDAS ======")
         print("1.- Consultar cotización de una divisa")
         print("2.- Consultar sueldo de empleado en otra divisa")
+        print("3.- Consultar empleados por proyecto")
+        print("4.- Convertir sueldos de empleados por proyecto")
         print("0.- Volver")
 
         opcion = input("\nSeleccione una opción: ")
@@ -64,6 +66,94 @@ class MonedaView:
             return None
 
         return rut
+
+    @staticmethod
+    def seleccionar_proyecto(proyectos):
+        print("\n--- PROYECTOS REGISTRADOS ---")
+
+        if not proyectos:
+            print("No hay proyectos registrados.")
+            return None
+
+        for proyecto in proyectos:
+            print(
+                f"{proyecto['id_proyecto']}.- "
+                f"{proyecto['nombre']}"
+            )
+
+        opcion = input("\nSeleccione el ID del proyecto: ").strip()
+
+        if not opcion.isdigit():
+            print("Debe ingresar un ID válido.")
+            return None
+
+        id_proyecto = int(opcion)
+
+        if not any(
+            proyecto["id_proyecto"] == id_proyecto
+            for proyecto in proyectos
+        ):
+            print("El proyecto seleccionado no existe.")
+            return None
+
+        return id_proyecto
+    
+    
+    @staticmethod
+    def mostrar_empleados_proyecto(empleados):
+        print("\n--- EMPLEADOS DEL PROYECTO ---")
+
+        if not empleados:
+            print("No hay empleados relacionados con este proyecto.")
+            return
+
+        total_sueldos = 0
+
+        for empleado in empleados:
+            print(
+                f"RUT: {empleado.rut} | "
+                f"Nombre: {empleado.nombre} | "
+                f"Sueldo: ${empleado.sueldo:,.0f} CLP"
+            )
+            total_sueldos += empleado.sueldo
+
+        print("\n------------------------------")
+        print(f"Cantidad de empleados: {len(empleados)}")
+        print(f"Total de sueldos: ${total_sueldos:,.0f} CLP")
+    
+    @staticmethod
+    def mostrar_conversion_proyecto(
+        id_proyecto,
+        conversiones,
+        moneda,
+        total_clp,
+        total_convertido
+    ):
+        print("\n--- CONVERSIÓN DE SUELDOS POR PROYECTO ---")
+        print(f"Proyecto: {id_proyecto}")
+        print(f"Divisa: {moneda.nombre} ({moneda.simbolo})")
+        print(f"Cotización: ${moneda.valor:,.2f} CLP")
+
+        print("\n" + "-" * 85)
+        print(
+            f"{'RUT':<15}"
+            f"{'EMPLEADO':<25}"
+            f"{'SUELDO CLP':>20}"
+            f"{'CONVERTIDO':>20}"
+        )
+        print("-" * 85)
+
+        for empleado, resultado in conversiones:
+            print(
+                f"{empleado.rut:<15}"
+                f"{empleado.nombre:<25}"
+                f"${empleado.sueldo:>19,.0f}"
+                f"{resultado:>19,.2f}"
+            )
+
+        print("-" * 85)
+        print(f"Total sueldos CLP: ${total_clp:,.0f}")
+        print(f"Total convertido: {total_convertido:,.2f} {moneda.simbolo}")
     
     @staticmethod
     def mostrar_conversion_sueldo(empleado, moneda, resultado):

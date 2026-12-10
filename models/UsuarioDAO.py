@@ -3,7 +3,7 @@ from sqlite3 import Cursor
 from config.database import Database
 from config.settings import Settings 
 from models.usuario import Usuario
-from models.Empleado import empleado
+from models.Empleado import Empleado
 from models.EmpleadoDAO import EmpleadoDAO
 from datetime import date
 
@@ -21,7 +21,10 @@ class UsuarioDAO:
             cursor: Cursor = conn.cursor()
             cursor.execute(
                 "INSERT INTO usuario (username, password_hash, rut_empleado, rol_admin) VALUES (?, ?, ?, ?)",
-                (usuario.username, usuario.password_hash, usuario.rut_empleado, usuario.rol_admin)
+                (usuario.username, 
+                 usuario.password_hash, 
+                 usuario.empleado.rut, 
+                 usuario.rol_admin)
             )
             conn.commit()
             usuario.id_usuario = cursor.lastrowid
@@ -49,13 +52,15 @@ class UsuarioDAO:
             )
             fila = cursor.fetchone()
             if fila:
-                usuario = Usuario(
-                    username=fila["username"],
-                    password_hash=fila["password_hash"],
-                    rut_empleado=fila["rut_empleado"],
-                    rol_admin=bool(fila["rol_admin"]),
-                    id_usuario=fila["id_usuario"]
-                )
+                empleado = EmpleadoDAO.obtener_empleado_por_rut(fila["rut_empleado"])
+                if empleado is not None:
+                    usuario = Usuario(
+                        username=fila["username"],
+                        password_hash=fila["password_hash"],
+                        empleado=empleado,
+                        rol_admin=bool(fila["rol_admin"]),
+                        id_usuario=fila["id_usuario"]
+                    )
         except sqlite3.Error as e:
             print(f"Error al consultar usuario: {e}")
         finally:
@@ -74,13 +79,15 @@ class UsuarioDAO:
             )
             fila = cursor.fetchone()
             if fila:
-                usuario = Usuario(
-                    username=fila["username"],
-                    password_hash=fila["password_hash"],
-                    rut_empleado=fila["rut_empleado"],
-                    rol_admin=bool(fila["rol_admin"]),
-                    id_usuario=fila["id_usuario"]
-                )
+                empleado = EmpleadoDAO.obtener_empleado_por_rut(fila["rut_empleado"])
+                if empleado is not None:
+                    usuario = Usuario(
+                        username=fila["username"],
+                        password_hash=fila["password_hash"],
+                        empleado=empleado,
+                        rol_admin=bool(fila["rol_admin"]),
+                        id_usuario=fila["id_usuario"]
+                    )
         except sqlite3.Error as e:
             print(f"Error al obtener usuario por ID: {e}")
         finally:
@@ -97,15 +104,17 @@ class UsuarioDAO:
                 "SELECT id_usuario, username, password_hash, rut_empleado, rol_admin FROM usuario ORDER BY id_usuario ASC"
             )
             for fila in cursor.fetchall():
-                usuarios.append(
-                    Usuario(
-                        username=fila["username"],
-                        password_hash=fila["password_hash"],
-                        rut_empleado=fila["rut_empleado"],
-                        rol_admin=bool(fila["rol_admin"]),
-                        id_usuario=fila["id_usuario"]
+                empleado = EmpleadoDAO.obtener_empleado_por_rut(fila["rut_empleado"])
+                if empleado is not None:
+                    usuarios.append(
+                        Usuario(
+                            username=fila["username"],
+                            password_hash=fila["password_hash"],
+                            empleado=empleado,
+                            rol_admin=bool(fila["rol_admin"]),
+                            id_usuario=fila["id_usuario"]
+                        )
                     )
-                )
         except sqlite3.Error as e:
             print(f"Error al listar usuarios: {e}")
         finally:
@@ -132,7 +141,6 @@ class UsuarioDAO:
         Crea el empleado y el usuario administrador inicial si no existen usuarios.
         """
         usuarios_existentes = cls.obtener_todos()
-        print("Usuarios encontrados:", len(usuarios_existentes))
 
         if not usuarios_existentes:
             datos_admin = [
@@ -156,8 +164,8 @@ class UsuarioDAO:
                 
                 # 2. Si no existe, crearlo
                 if admin_empleado is None:
-                    admin_empleado = empleado(
-                        id_departamento=None,
+                    admin_empleado = Empleado(
+                        departamento=None,
                         sueldo=0,
                         inicio_contrato=date.today(),
                         rut=Settings.ADMIN_INITIAL_RUT,
@@ -176,13 +184,11 @@ class UsuarioDAO:
                 hash_inicial = Usuario.encriptar_credencial(
                     Settings.ADMIN_INITIAL_CLAVE
                 )
-                print("Hash generado:", hash_inicial)
-
                 # 4. Crear el usuario asociado al empleado
                 admin_default = Usuario(
                     username=Settings.ADMIN_INITIAL_USER,
                     password_hash=hash_inicial,
-                    rut_empleado=admin_empleado.rut,
+                    empleado=admin_empleado,
                     rol_admin=True
                 )
 

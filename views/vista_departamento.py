@@ -18,12 +18,11 @@ class DepartamentoView:
     @staticmethod
     def agregar_departamento():
         print("\n--- AGREGAR DEPARTAMENTO ---")
-        id_departamento = leer_numero("ID departamento: ")
         nombre = input("Nombre: ")
         gerente = input("RUT gerente: ")
         presupuesto = leer_numero("Presupuesto: ")
 
-        departamento = Departamento(id_departamento, nombre, gerente, presupuesto)
+        departamento = Departamento( None, nombre, gerente, presupuesto)
 
         if DepartamentoDAO.agregar_departamento(departamento):
             print("Departamento agregado correctamente.")

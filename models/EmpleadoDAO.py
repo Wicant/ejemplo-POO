@@ -1,10 +1,10 @@
 from sqlite3 import Cursor
 from datetime import date
 from typing import Optional
-
+from models.departamentoDAO import DepartamentoDAO
 from config.database import Database
-from models.Empleado import empleado
-
+from models.Empleado import Empleado
+import sqlite3
 
 
 class EmpleadoDAO:
@@ -13,7 +13,7 @@ class EmpleadoDAO:
     Maneja todas las operaciones CRUD en la base de datos.
     """
     @staticmethod
-    def agregar_empleado(empleado: empleado) -> bool:
+    def agregar_empleado(empleado: Empleado) -> bool:
         """
         Agrega un nuevo empleado a la base de datos.
         """
@@ -22,31 +22,42 @@ class EmpleadoDAO:
             cursor: Cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO empleado (rut, nombre, direccion, telefono, correo,id_departamento, sueldo, inicio_contrato, estado)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO empleado (rut, nombre, direccion, telefono, correo,id_departamento, sueldo, inicio_contrato)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, 
                 (
-                    empleado.rut, empleado.nombre, empleado.direccion, empleado.telefono,
-                    empleado.correo, empleado.id_departamento, 
-                    empleado.sueldo, empleado.inicio_contrato, empleado.estado
+                    empleado.rut, 
+                    empleado.nombre, 
+                    empleado.direccion, 
+                    empleado.telefono,
+                    empleado.correo, 
+                    empleado.departamento.id_departamento if empleado.departamento else None, 
+                    empleado.sueldo, 
+                    empleado.inicio_contrato
                 )
             )
             conn.commit()
             return True
-        except Exception as e:
+        except sqlite3.Error as e:
             print(f"Error al agregar empleado en BD: {e}")
             return False
         finally:
             conn.close()
 
     @staticmethod
-    def crear_empleado(fila) -> empleado:
+    def crear_empleado(fila) -> Empleado:
         inicio_contrato = fila["inicio_contrato"]
         if isinstance(inicio_contrato, str):
             inicio_contrato = date.fromisoformat(inicio_contrato)
-
-        return empleado(
-        fila["id_departamento"],
+        
+        departamento = None
+        if fila["id_departamento"] is not None:
+            departamento = DepartamentoDAO.obtener_departamento_por_id(
+                fila["id_departamento"]
+            )
+        
+        return Empleado(
+        departamento,
         fila["sueldo"],
         inicio_contrato,
         fila["rut"],
@@ -58,7 +69,7 @@ class EmpleadoDAO:
         )
 
     @staticmethod
-    def obtener_todos_empleados() -> list[empleado]:
+    def obtener_todos_empleados() -> list[Empleado]:
         """
         Obtiene todos los empleados de la base de datos.
         """
@@ -74,11 +85,14 @@ class EmpleadoDAO:
                 """
             )
             return [EmpleadoDAO.crear_empleado(fila) for fila in cursor.fetchall()]
+        except sqlite3.Error as e:
+            print(f"Error al obtener empleado en BD: {e}")
+            return []
         finally:
             conn.close()
 
     @staticmethod
-    def obtener_todos_empleado_estado(estado: str) -> list[empleado]:
+    def obtener_todos_empleado_estado(estado: str) -> list[Empleado]:
         """
         Obtiene todos los empleados de la base de datos por su estado.
         """
@@ -104,7 +118,7 @@ class EmpleadoDAO:
 
     
     @staticmethod
-    def obtener_empleado_por_rut(rut: str) -> Optional[empleado]:
+    def obtener_empleado_por_rut(rut: str) -> Optional[Empleado]:
         """
         Obtiene un empleado de la base de datos por su RUT.
         """
@@ -122,11 +136,14 @@ class EmpleadoDAO:
             )
             fila = cursor.fetchone()
             return EmpleadoDAO.crear_empleado(fila) if fila else None
+        except sqlite3.Error as e:
+            print(f"Error al obtener empleado en BD: {e}")
+            return None
         finally:
             conn.close()
 
     @staticmethod
-    def actualizar_empleado(empleado: empleado) -> bool:
+    def actualizar_empleado(empleado: Empleado) -> bool:
         """
         Actualiza los datos de un empleado en la base de datos.
         """
@@ -145,7 +162,7 @@ class EmpleadoDAO:
                     empleado.direccion,
                     empleado.telefono,
                     empleado.correo,
-                    empleado.id_departamento,
+                    empleado.departamento.id_departamento if empleado.departamento else None,
                     empleado.sueldo,
                     empleado.inicio_contrato.isoformat(),
                     empleado.estado,
@@ -154,12 +171,15 @@ class EmpleadoDAO:
             )
             conn.commit()
             return cursor.rowcount > 0
+        except Exception as e:
+            print(f"Error al actualizar empleado en BD: {e}")
+            return False
         finally:
             conn.close()
     
     
     @staticmethod
-    def obtener_empleados_por_proyecto(id_proyecto: int) -> list[empleado]:
+    def obtener_empleados_por_proyecto(id_proyecto: int) -> list[Empleado]:
         conn = Database().get_connection()
         try:
             cursor: Cursor = conn.cursor()
@@ -192,8 +212,8 @@ class EmpleadoDAO:
         Elimina un empleado de la base de datos por su RUT.
         """
         conn = Database().get_connection()
-        cursor: Cursor = conn.cursor()
         try:
+            cursor: Cursor = conn.cursor()
             cursor.execute("DELETE FROM empleado WHERE rut = ?", (rut,))
             conn.commit()
             return cursor.rowcount > 0

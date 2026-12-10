@@ -1,4 +1,3 @@
-from models.Empleado import empleado
 from datetime import date
 class Proyecto:
     """
@@ -6,7 +5,7 @@ class Proyecto:
     esto despues estara conectado con la base de datos de tiempo para gestionar estos
     """
     
-    def __init__(self, id_proyecto:int,nombre:str, descripcion:str, fecha_inicio:str,fecha_fin:str,ubicacion:str):
+    def __init__(self, id_proyecto:int | None ,nombre:str, descripcion:str, fecha_inicio:str,fecha_fin:str,ubicacion:str):
         self.id_proyecto = id_proyecto
         self.nombre = nombre
         self.descripcion = descripcion
@@ -20,13 +19,13 @@ class Proyecto:
     """Nombre: Representamos el nombre del proyecto"""
 
     @property
-    def id_proyecto(self):
+    def id_proyecto(self) -> int | None:
         return self._id_proyecto
     
     @id_proyecto.setter
-    def id_proyecto(self, value: int) -> None:
-        if not isinstance(value, int) or value <= 0:
-            raise ValueError("El ID del departamento debe ser un número entero mayor a 0.")
+    def id_proyecto(self, value: int | None) -> None:
+        if value is not None and (not isinstance(value, int) or value <= 0):
+            raise ValueError("El ID del proyecto debe ser un número entero mayor a 0.")
         self._id_proyecto = value
 
     

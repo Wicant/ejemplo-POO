@@ -18,11 +18,11 @@ class DepartamentoDAO: #primer bsoquejo
             cursor: Cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO departamento (id_departamento, nombre, gerente, presupuesto)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO departamento (nombre, gerente, presupuesto)
+                VALUES (?, ?, ?)
                 """, 
                 (
-                    departamento.id_departamento, departamento.nombre, departamento.gerente, 
+                    departamento.nombre, departamento.gerente, 
                     departamento.presupuesto
                 )
             )

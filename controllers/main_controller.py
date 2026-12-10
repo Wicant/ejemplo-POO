@@ -3,7 +3,6 @@ from controllers.empleado_controller import EmpleadoController
 from controllers.departamento_controller import DepartamentoController
 from controllers.proyecto_controller import ProyectoController
 from controllers.tiempo_controller import TiempoController
-from controllers.informe_controller import InformeController
 from controllers.auth_controller import AuthController
 from controllers.moneda_controller import MonedaController
 
@@ -30,8 +29,6 @@ class MainController:
             elif opcion == 4:
                 TiempoController.menu()
             elif opcion == 5:
-                InformeController.menu()
-            elif opcion == 6:
                 MonedaController.menu()
             elif opcion == 0:
                 print("\nSaliendo del sistema...")

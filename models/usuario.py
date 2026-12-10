@@ -1,27 +1,28 @@
-import hashlib
-import hmac
 import re
+from models.Empleado import Empleado
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError, VerificationError
 
 class Usuario:
     """
     Modelo de Dominio para la entidad Usuario.
     Implementa:
-    - Encriptación irreversible de credenciales mediante SHA-256 (hashlib).
-    - Comparación segura en tiempo constante (hmac.compare_digest).
-    - Validación defensiva con @property y @setter evitando valores vacíos o incorrectos.
+    - Hash de credenciales mediante Argon2id.
+    - Verificación segura de contraseñas mediante PasswordHasher.
+    - Validación defensiva con @property y @setter.
     """
-
+    _password_hasher = PasswordHasher()
     def __init__(
         self,
         username: str,
         password_hash: str,
-        rut_empleado: str,
+        empleado: Empleado,
         rol_admin: bool = False,
         id_usuario: int | None = None
     ):
         self.id_usuario = id_usuario
         self.username = username
-        self.rut_empleado = rut_empleado
+        self.empleado = empleado
         self.password_hash = password_hash
         self.rol_admin = rol_admin
 
@@ -51,14 +52,14 @@ class Usuario:
         self._username = limpio
 
     @property
-    def rut_empleado(self) -> str:
-        return self._rut_empleado
+    def empleado(self)-> Empleado:
+        return self._empleado
 
-    @rut_empleado.setter
-    def rut_empleado(self, valor: str) -> None:
-        if not isinstance(valor, str) or not valor.strip():
-            raise ValueError("El RUT del empleado no puede estar vacío.")
-        self._rut_empleado = valor.strip()
+    @empleado.setter
+    def empleado(self, valor: Empleado) -> None:
+        if not isinstance(valor, Empleado):
+            raise ValueError("Debe ingresar una instancia válida de Empleado.")
+        self._empleado = valor
     
     @property
     def password_hash(self) -> str:
@@ -68,10 +69,7 @@ class Usuario:
     def password_hash(self, valor: str) -> None:
         if not isinstance(valor, str) or not valor.strip():
             raise ValueError("El hash de la contraseña no puede estar vacío.")
-        limpio = valor.strip().lower()
-        if len(limpio) != 64 or not re.match(r"^[a-f0-9]{64}$", limpio):
-            raise ValueError("La credencial debe almacenarse como un hash SHA-256 válido de 64 caracteres hexadecimales.")
-        self._password_hash = limpio
+        self._password_hash = valor.strip()
 
     @property
     def rol_admin(self) -> bool:
@@ -82,18 +80,17 @@ class Usuario:
             raise ValueError("El rol de administrador debe ser True o False.")
         self._rol_admin = valor
 
-    @staticmethod
-    def encriptar_credencial(clave_plana: str) -> str:
+    @classmethod
+    def encriptar_credencial(cls, clave_plana: str) -> str:
         """
-        Valida que la contraseña en texto plano no esté vacía ni sea demasiado corta,
-        y retorna su representación encriptada mediante el algoritmo criptográfico SHA-256.
+        Valida la contraseña y genera su hash mediante Argon2id.
         """
         if not isinstance(clave_plana, str) or not clave_plana.strip():
             raise ValueError("La contraseña no puede estar vacía ni contener solo espacios.")
         clave_limpia = clave_plana.strip()
         if len(clave_limpia) < 4:
             raise ValueError("La contraseña debe tener al menos 4 caracteres.")
-        return hashlib.sha256(clave_limpia.encode("utf-8")).hexdigest()
+        return cls._password_hasher.hash(clave_limpia)
 
     @staticmethod
     def validar_credenciales_ingreso(username: str, clave_plana: str) -> tuple[bool, str]:
@@ -120,15 +117,16 @@ class Usuario:
 
     def verificar_credencial(self, clave_ingresada: str) -> bool:
         """
-        Compara la contraseña ingresada (en texto plano) con el hash encriptado del usuario
-        utilizando comparación en tiempo constante para mitigar ataques de temporización.
+        Verifica la contraseña ingresada utilizando Argon2id.
         """
         if not isinstance(clave_ingresada, str) or not clave_ingresada.strip():
             return False
         try:
-            hash_ingresado = self.encriptar_credencial(clave_ingresada)
-            return hmac.compare_digest(self._password_hash, hash_ingresado)
-        except ValueError:
+            return self._password_hasher.verify(
+            self._password_hash,
+            clave_ingresada.strip()
+        )
+        except (VerifyMismatchError, VerificationError, ValueError):
             return False
 
     def __str__(self) -> str:
@@ -137,7 +135,7 @@ class Usuario:
         return (
             f"Usuario [ID: {id_str}] | "
             f"Login: {self.username} | "
-            f"RUT empleado: {self.rut_empleado} | "
+            f"RUT empleado: {self.empleado.rut} | "
             f"Administrador: {self.rol_admin} | "
-            f"Hash SHA-256: {hash_resumen}"
+            f"Hash Argon2id: {hash_resumen}"
         )

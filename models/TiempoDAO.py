@@ -1,6 +1,8 @@
 from sqlite3 import Cursor 
 from config.database import Database
 from models.Tiempo import Tiempo
+from models.EmpleadoDAO import EmpleadoDAO
+from models.ProyectoDAO import ProyectoDAO
 
 class TiempoDAO:
     @staticmethod
@@ -18,8 +20,8 @@ class TiempoDAO:
                            (tiempo.fecha,
                            tiempo.hora_entrada,
                            tiempo.hora_salida,
-                           tiempo.id_empleado,
-                           tiempo.id_proyecto))
+                           tiempo.empleado.rut,
+                           tiempo.proyecto.id_proyecto))
             conn.commit()
             return True
         except Exception as e:
@@ -29,14 +31,22 @@ class TiempoDAO:
             conn.close()
 
     @staticmethod
-    def crear_tiempo(fila)-> Tiempo:
+    def crear_tiempo(fila) -> Tiempo:
+        empleado_obj = EmpleadoDAO.obtener_empleado_por_rut(
+            fila["id_empleado"]
+        )
+
+        proyecto_obj = ProyectoDAO.obtener_proyecto_id(
+            fila["id_proyecto"]
+        )
+
         return Tiempo(
             fila["id_tiempo"],
             fila["fecha"],
             fila["hora_entrada"],
             fila["hora_salida"],
-            fila["id_empleado"],
-            fila["id_proyecto"]
+            empleado_obj,
+            proyecto_obj
         )
     @staticmethod
     def obtener_tiempo_id(id_tiempo: int):
@@ -82,8 +92,8 @@ class TiempoDAO:
                            (tiempo_obj.fecha,
                             tiempo_obj.hora_entrada,
                             tiempo_obj.hora_salida,
-                            tiempo_obj.id_empleado,
-                            tiempo_obj.id_proyecto,
+                            tiempo_obj.empleado.rut,
+                            tiempo_obj.proyecto.id_proyecto,
                             tiempo_obj.id_tiempo))
             conn.commit()
             return cursor.rowcount > 0

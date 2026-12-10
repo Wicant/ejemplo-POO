@@ -1,6 +1,7 @@
 from models.Proyecto import Proyecto
 from models.ProyectoDAO import ProyectoDAO
 from views.utils import leer_numero
+from datetime import datetime
 
 
 class ProyectoView:
@@ -24,15 +25,20 @@ class ProyectoView:
     @staticmethod
     def agregar_proyecto():
         print("\n--- AGREGAR PROYECTO ---")
-        id_proyecto = leer_numero("ID del proyecto: ")
         nombre = input("Nombre del proyecto: ")
         descripcion = input("Descripción del proyecto: ")
         fecha_inicio = input("Fecha de inicio (YYYY-MM-DD): ")
         fecha_fin = input("Fecha de fin (YYYY-MM-DD): ")
+        try:
+            fecha_inicio = datetime.strptime(fecha_inicio, "%Y-%m-%d").date()
+            fecha_fin = datetime.strptime(fecha_fin, "%Y-%m-%d").date()
+        except ValueError:
+            print("Error: las fechas deben tener el formato YYYY-MM-DD y ser válidas.")
+            return None
         ubicacion = input("ingrese la ubicacion del proyecto: ")
 
         try:
-            proyecto = Proyecto(id_proyecto, nombre, descripcion, fecha_inicio, fecha_fin, ubicacion)
+            proyecto = Proyecto(None, nombre, descripcion, fecha_inicio, fecha_fin, ubicacion)
         except ValueError as e:
             print(f"Error al crear el proyecto: {e}")
             return None
@@ -46,7 +52,7 @@ class ProyectoView:
 
     @staticmethod
     def buscar_proyecto():
-        id_proyecto = int(input("Ingrese ID del proyecto: "))
+        id_proyecto = leer_numero("Ingrese ID del proyecto: ")
         proyecto = ProyectoDAO.obtener_proyecto_id(id_proyecto)
 
         if proyecto:
@@ -73,6 +79,12 @@ class ProyectoView:
         nueva_descripcion = input(f"Nueva descripcion ({proyecto.descripcion}): ") or proyecto.descripcion
         nueva_fecha_inicio = input(f"Nueva fecha inicio ({proyecto.fecha_inicio}): ") or proyecto.fecha_inicio
         nueva_fecha_fin = input(f"Nueva fecha fin ({proyecto.fecha_fin}): ") or proyecto.fecha_fin
+        try:
+            nueva_fecha_inicio = datetime.strptime(str(nueva_fecha_inicio), "%Y-%m-%d").date()
+            nueva_fecha_fin = datetime.strptime(str(nueva_fecha_fin), "%Y-%m-%d").date()
+        except ValueError:
+            print("Error: las fechas deben tener el formato YYYY-MM-DD y ser válidas.")
+            return
         nueva_ubicacion = input(f"Nueva ubicacion({proyecto.ubicacion}): " ) or proyecto.ubicacion
 
         proyecto.nombre = nuevo_nombre
@@ -88,7 +100,7 @@ class ProyectoView:
 
     @staticmethod
     def eliminar_proyecto():
-        id_proyecto = int(input("Ingrese ID del proyecto a eliminar: "))
+        id_proyecto = leer_numero("Ingrese ID del proyecto a eliminar: ")
         if ProyectoDAO.eliminar_proyecto(id_proyecto):
             print("Proyecto eliminado correctamente.")
         else:

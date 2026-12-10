@@ -10,16 +10,14 @@ class ProyectoDAO:
         try: 
             cursor : Cursor = conn.cursor()
             cursor.execute(
-                """INSERT INTO proyecto (
-                id_proyecto, 
+                """INSERT INTO proyecto ( 
                 nombre, 
                 descripcion, 
                 fecha_inicio, 
                 fecha_fin,
                 ubicacion)
-            VALUES(?,?,?,?,?,?)"""
-            ,(proyecto_obj.id_proyecto, 
-              proyecto_obj.nombre,
+            VALUES(?,?,?,?,?)"""
+            ,(proyecto_obj.nombre,
               proyecto_obj.descripcion,
               proyecto_obj.fecha_inicio.isoformat(),
               proyecto_obj.fecha_fin.isoformat(),
@@ -61,7 +59,7 @@ class ProyectoDAO:
             return [ProyectoDAO.crear_proyecto(fila) for fila in cursor.fetchall()]
         except Exception as e:
             print(f"Error al obtener proyecto en BD: {e}")
-            return False
+            return []
         finally:
             conn.close()
     
@@ -75,7 +73,7 @@ class ProyectoDAO:
             return ProyectoDAO.crear_proyecto(proyecto_data) if proyecto_data else None
         except Exception as e:
             print(f"Error al obtener proyecto en BD: {e}")
-            return False
+            return None
         finally:
             conn.close()
             

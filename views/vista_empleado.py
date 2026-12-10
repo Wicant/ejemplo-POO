@@ -1,15 +1,16 @@
 import sqlite3
 from datetime import date
 from views.utils import leer_texto_actual, leer_fecha_actual
-from models.Empleado import ESTADO, empleado
+from models.Empleado import ESTADO, Empleado
 from models.EmpleadoDAO import EmpleadoDAO
+from models.departamentoDAO import DepartamentoDAO
 
 
 class VistaEmpleado:
     @staticmethod
     def mostrar_empleados() -> None:
         try:
-            empleados: list[empleado] = EmpleadoDAO.obtener_todos_empleados()
+            empleados: list[Empleado] = EmpleadoDAO.obtener_todos_empleados()
         except sqlite3.Error as error:
             print(f"\nNo se pudieron consultar los empleados: {error}")
             return
@@ -23,6 +24,16 @@ class VistaEmpleado:
         for persona in empleados:
             print(persona.mostrar_detalle())
             print("-" * 45)
+            
+    @staticmethod
+    def _leer_texto_validado(etiqueta: str, actual: str, persona: Empleado, atributo: str) -> None:
+        while True:
+            try:
+                valor = leer_texto_actual(etiqueta, actual)
+                setattr(persona, atributo, valor)
+                return
+            except ValueError as error:
+                print(f"Error: {error}")
 
     @staticmethod
     def modificar_empleado() -> None:
@@ -45,13 +56,22 @@ class VistaEmpleado:
         print(persona.mostrar_detalle())
         print("\nDeje el campo vacío y presione Enter para conservar el valor actual.")
 
-        persona.nombre = leer_texto_actual("Nombre", persona.nombre)
-        persona.direccion = leer_texto_actual("Dirección", persona.direccion)
-        persona.telefono = leer_texto_actual("Teléfono", persona.telefono)
-        persona.correo = leer_texto_actual("Correo", persona.correo)
-        persona.id_departamento = VistaEmpleado._leer_entero(
-            "ID de departamento", persona.id_departamento
-        )
+        VistaEmpleado._leer_texto_validado("Nombre", persona.nombre, persona, "nombre")
+        VistaEmpleado._leer_texto_validado("Dirección", persona.direccion, persona, "direccion")
+        VistaEmpleado._leer_texto_validado("Teléfono", persona.telefono, persona, "telefono")
+        VistaEmpleado._leer_texto_validado("Correo", persona.correo, persona, "correo")
+        id_departamento_actual = (persona.departamento.id_departamento if persona.departamento else None)
+        id_departamento = VistaEmpleado._leer_entero("ID de departamento", id_departamento_actual)
+
+        if id_departamento != id_departamento_actual:
+            if id_departamento is None:
+                    persona.departamento = None
+            else:
+                departamento = DepartamentoDAO.obtener_departamento_por_id(id_departamento)
+                if departamento is None:
+                    print("No se encontró el departamento ingresado.")
+                    return
+                persona.departamento = departamento
         persona.sueldo = VistaEmpleado._leer_entero("Sueldo", persona.sueldo)
         persona.inicio_contrato = leer_fecha_actual("Inicio de contrato", persona.inicio_contrato)
         persona.estado = VistaEmpleado._leer_estado(persona.estado)
@@ -83,24 +103,28 @@ class VistaEmpleado:
             correo = input("Correo: ").strip()
             valor_departamento = input("ID departamento (opcional): ").strip()
             id_departamento = int(valor_departamento) if valor_departamento else None
+            departamento = None
+            if id_departamento is not None:
+                departamento = DepartamentoDAO.obtener_departamento_por_id(id_departamento)
+                if departamento is None:
+                    print("No se encontró el departamento ingresado.")
+                    return
             sueldo = int(input("Sueldo: ").strip())
             inicio_contrato = date.fromisoformat(input("Inicio de contrato (AAAA-MM-DD): ").strip())
-            estado = input(f"Estado ({', '.join(ESTADO)}): ").strip().lower()
         except ValueError as e:
             print(f"Error: {e}")
             return
 
         try:
-            nuevo_empleado = empleado(
-                id_departamento=id_departamento,
+            nuevo_empleado = Empleado(
+                departamento=departamento,
                 sueldo=sueldo,
                 inicio_contrato=inicio_contrato,
                 rut=rut,
                 nombre=nombre,
                 direccion=direccion,
                 telefono=telefono,
-                correo=correo,
-                estado=estado
+                correo=correo
             )
 
             guardado = EmpleadoDAO.agregar_empleado(nuevo_empleado)
@@ -148,7 +172,7 @@ class VistaEmpleado:
             print(f"Nombre: {empleado.nombre}")
             print(f"telefono: {empleado.telefono}")
             print(f"correo: {empleado.correo}")
-            print(f"ID_departamento: {empleado.id_departamento}")
+            print(f"Departamento: {empleado.departamento.nombre if empleado.departamento else 'Sin departamento'}")
             print(f"Sueldo: {empleado.sueldo}")
             print(f"Inicio de contrato: {empleado.inicio_contrato}")
             print(f"Estado: {empleado.estado}")

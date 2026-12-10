@@ -1,20 +1,19 @@
-from models.Empleado import empleado
 
 # atributos clave id_departamento, nombre, gerente, presupuesto
 class Departamento:
-    def __init__(self, id_departamento: int, nombre: str, gerente: str | None, presupuesto: int):
+    def __init__(self, id_departamento: int | None, nombre: str, gerente: str | None, presupuesto: int):
         self.id_departamento = id_departamento
         self.nombre = nombre
         self.gerente = gerente
         self.presupuesto = presupuesto
 
     @property
-    def id_departamento(self) -> int:
+    def id_departamento(self) -> int | None:
         return self._id_departamento
 
     @id_departamento.setter
-    def id_departamento(self, value: int) -> None:
-        if not isinstance(value, int) or value <= 0:
+    def id_departamento(self, value: int | None) -> None:
+        if value is not None and (not isinstance(value, int) or value <= 0):
             raise ValueError("El ID del departamento debe ser un número entero mayor a 0.")
         self._id_departamento = value
 

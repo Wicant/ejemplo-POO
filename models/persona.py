@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
+import re
 
-class persona(ABC):
+class Persona(ABC):
     def __init__(self,rut:str,nombre:str,direccion:str,telefono:str,
                  correo:str):
         self.rut = rut
@@ -26,8 +27,8 @@ class persona(ABC):
         return self._nombre
     @nombre.setter
     def nombre(self, valor:str)-> None:
-        if not isinstance(valor,str) or not valor.strip():
-            raise ValueError("El nombre no puede estar vacio")
+        if not isinstance(valor,str) or not valor.strip() or len(valor)<3:
+            raise ValueError("El nombre debe tener al menos 3 caracteres")
         self._nombre = valor
         
     @property
@@ -35,8 +36,8 @@ class persona(ABC):
         return self._direccion
     @direccion.setter
     def direccion(self, valor:str):
-        if not isinstance (valor,str) or not valor.strip():
-            raise ValueError("La direccion no puede estar vacia")
+        if not isinstance (valor,str) or not valor.strip() or len(valor) < 3:
+            raise ValueError("La direccion no puede estar vacia o debe ser mayor a 3")
         self._direccion = valor
         
     @property
@@ -44,6 +45,8 @@ class persona(ABC):
         return self._telefono 
     @telefono.setter
     def telefono(self,valor:str)->None:
+        if not isinstance (valor,str) or not valor.strip() or len(valor)<=8:
+            raise ValueError("El telefono no puede estar vacio o no puede ser menor a 8 caracteres")
         self._telefono = valor
 
     @property
@@ -51,6 +54,9 @@ class persona(ABC):
         return self._correo
     @correo.setter
     def correo(self, valor: str)->None:
+        patron = r"^[\w.-]+@[\w.-]+\.[a-zA-Z]{2,}$"
+        if not isinstance (valor,str) or not valor.strip() or not re.match(patron,valor):
+            raise ValueError("El correo electrónico no tiene un formato válido")
         self._correo = valor
 
     def __repr__(self) -> str:

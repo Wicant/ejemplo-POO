@@ -6,9 +6,9 @@ from views.AuthView import AuthView
 class AuthController:
     """
     Controlador de Autenticación y Gestión de Usuarios.
-    Orquesta el inicio de sesión validando que las credenciales no estén vacías
-    ni sean incorrectas, y comparando contraseñas mediante hashes SHA-256.
-    """
+    Orquesta el inicio de sesión validando las credenciales
+    y verificando contraseñas mediante Argon2id.
+"""
 
     def __init__(self):
         self.view = AuthView()

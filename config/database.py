@@ -43,7 +43,7 @@ class Database:
                 id_departamento INTEGER, --area de trabajo = departamento --area_trabajo
                 sueldo INTEGER NOT NULL,
                 inicio_contrato DATE NOT NULL,
-                estado TEXT NOT NULL,
+                estado TEXT NOT NULL DEFAULT 'activo',
                 FOREIGN KEY (id_departamento) REFERENCES departamento(id_departamento) ON DELETE SET NULL
             )
             """)
@@ -59,20 +59,6 @@ class Database:
                 )
                 """
             )
-
-            #tabla informe (id_informe, fecha, tipo, formato)
-            cursor.execute("""
-            CREATE TABLE IF NOT EXISTS informe (
-                id_informe INTEGER PRIMARY KEY AUTOINCREMENT,
-                fecha DATE NOT NULL,
-                tipo TEXT NOT NULL,
-                formato TEXT NOT NULL,
-                id_usuario INTEGER NOT NULL, --aqui si o si debe ser un administrador
-                FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE RESTRICT
-                    
-            )
-            """)
-
             # tabla departamento (id_departamento, nombre, gerente, presupuesto)
             cursor.execute(
                 """
@@ -94,8 +80,8 @@ class Database:
                     fecha DATE NOT NULL,
                     hora_entrada TIME NOT NULL,
                     hora_salida TIME NOT NULL,
-                    id_empleado TEXT NOT NULL,
-                    id_proyecto INTEGER NOT NULL,
+                    id_empleado TEXT,
+                    id_proyecto INTEGER,
                     FOREIGN KEY (id_empleado) REFERENCES empleado(rut) ON DELETE SET NULL,
                     FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE SET NULL
                 )

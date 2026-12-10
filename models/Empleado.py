@@ -1,26 +1,26 @@
 from datetime import date
-from models.persona import persona
-
+from models.persona import Persona
+from models.departamento import Departamento 
 ESTADO = ["activo", "inactivo", "vacaciones", "suspendido"] 
 
-class empleado(persona):
-    def __init__(self,id_departamento:int | None ,sueldo:int,inicio_contrato:date,rut:str,
-                 nombre:str,direccion:str,telefono:str,correo:str, estado:str):
+class Empleado(Persona):
+    def __init__(self,departamento : Departamento | None ,sueldo:int,inicio_contrato:date,rut:str,
+                 nombre:str,direccion:str,telefono:str,correo:str, estado:str = "activo"):
         super().__init__(rut,nombre,direccion,telefono,correo)
-        self.id_departamento = id_departamento
+        self.departamento =  departamento
         self.sueldo = sueldo
         self.inicio_contrato = inicio_contrato 
         self.estado = estado  # Estado inicial del empleado
         
     @property
-    def id_departamento(self)-> int | None:
-        return self._id_departamento
+    def departamento(self)-> Departamento| None:
+        return self._departamento 
     
-    @id_departamento.setter
-    def id_departamento (self,valor:int | None)-> None:
-        if valor is not None and (not isinstance(valor, int) or valor < 0):
-            raise ValueError("Identificador de area de trabajo debe ser un número positivo")
-        self._id_departamento = valor
+    @departamento.setter
+    def departamento (self,valor:Departamento | None)-> None:
+        if valor is not None and not isinstance(valor,Departamento):
+            raise ValueError("debe ingresar un departamento valido")
+        self._departamento = valor
     
     @property
     def sueldo(self)->int:
@@ -60,7 +60,7 @@ class empleado(persona):
             f"Dirección: {self.direccion}\n"
             f"Teléfono: {self.telefono}\n"
             f"Correo: {self.correo}\n"
-            f"ID de departamento: {self.id_departamento}\n"
+            f"Departamento: {self.departamento.nombre if self.departamento else 'Sin departamento'}\n"
             f"Sueldo: {self.sueldo}\n"
             f"Inicio de contrato: {self.inicio_contrato}\n"
             f"Estado: {self.estado}"
